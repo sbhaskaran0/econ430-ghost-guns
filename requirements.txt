@@ -1,0 +1,10 @@
+# Python 3.14.0 (CPython x64 build, running on Windows 11 ARM64 under emulation)
+# Install: python -m venv .venv && .venv/Scripts/python -m pip install -r requirements.txt
+pandas==3.1.0
+numpy==2.5.4
+pyarrow==26.0.0
+matplotlib==3.11.2
+missingno==0.5.2
+jupyter==1.1.1
+nbconvert==7.17.2
+ipykernel==7.4.0
