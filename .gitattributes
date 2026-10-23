@@ -1,0 +1,2 @@
+# Keep data byte-identical across platforms (sha256 checks in SOURCES.md)
+data/** -text
