@@ -31,6 +31,29 @@ Reuse them for the rubric's Monte Carlo section once they are calibrated to the 
 
 ## Task 1 (this task): `notebooks/01_build_panel.ipynb`
 
+> **Status (Oct 24, 2026): done and deliberately slimmed. The scope decided with the user overrides the spec below.**
+>
+> **What the notebook does.** It is self-contained, pandas only, with no `src/` module. It does four things:
+> 1. normalizes county names and dates;
+> 2. left-joins ghost guns, LAUS and Blueprint onto the 58 × month spine (Jan 2010 – Jun 2025, taken from the ghost file);
+> 3. runs join-completeness checks (row count, uniqueness, an anti-join per source, totals preserved);
+> 4. derives `non_ghost`, `ghost_share` and `covid_period`.
+>
+> **Outputs.** Only `data/processed/panel_county_month.{parquet,csv}` and the missingness figure. The data dictionary is a markdown cell.
+>
+> **Intentionally cut; do not re-add without asking:**
+> - interim files;
+> - the dictionary CSV;
+> - sha256 checks and the Step 0 profile;
+> - suppression flag columns (the file has no suppression; one assert checks this);
+> - the DOJ annual-total comparison;
+> - LAUS rate-tolerance and rate-range checks;
+> - the Blueprint Dec 8 cross-check and gap flags;
+> - tier variables beyond `covid_tier` and `share_purple`;
+> - the coverage table and `describe()`.
+>
+> **About the ghost file.** It has `ghost` and `crime_guns_total` but no serialized/unserialized split, so `non_ghost` is **not** "serialized". Its "No County Data Available" rows are dropped.
+
 Build one tidy county-month table from three sources. Clean county names and dates so the sources join, aggregate each source to county-month, join everything onto a full spine, and validate.
 
 ### Outputs
