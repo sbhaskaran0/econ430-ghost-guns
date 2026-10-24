@@ -227,6 +227,22 @@ This picks the right column in all 39 files that have one. In the 12-01-20 file 
 - **Never modify anything under `data/raw/`.** Verify the checksums in `data/raw/SOURCES.md` at the top of the notebook.
 - This folder lives inside an Obsidian vault (`MQE materials/_data/`). Do not touch anything outside `econ430-ghost-guns/`.
 
+## Policy flags: `notebooks/01b_policy_flags.ipynb` (done Oct 24, 2026)
+
+- **Input and output:** reads `panel_county_month.csv` and writes `data/processed/panel_county_month_flags.{parquet,csv}`.
+- **Flags:** 9 indicators, each 0/1. A flag is 1 if the policy was in force on any day of the month.
+- **Citations:** in the notebook's first markdown cell, with the date and county choices.
+- **Code:** one `match` statement.
+- **Collinearity:** `bruen` and `ab1621` are identical at the monthly level.
+
+## EDA: `notebooks/02_eda.ipynb` (in progress)
+
+- **Done so far:**
+  - Section 1, univariate (in the lecture's style): summary with skew and kurtosis, histograms and KDE (raw and log1p), QQ plots (pooled and within-county demeaned), boxplots (overall and by year), and a 1.5×IQR outlier table.
+  - Section 2: pairplots, coloured by `ab1621`.
+- **ydata-profiling is skipped:** it requires Python <3.14 and pandas <3.
+- **Next steps:** Box-Cox, then imputation.
+
 ## Later notebooks (not part of this task)
 
 - `02_eda.ipynb`: rubric part 2. Stratified descriptives by urban–rural code, Jarque–Bera and kernel densities, RESET and splines, outliers, imputation of suppressed cells (MICE, PMM, hot deck within the 0–9 range).
