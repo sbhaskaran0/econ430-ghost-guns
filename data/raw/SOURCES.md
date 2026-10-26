@@ -39,3 +39,14 @@ Files in `data/raw/` are never edited. Retrieved Oct 23, 2026.
 - **Not used:** a companion annual file, `ca_ghost_guns_by_county-2026-10-23.csv` (2013–2024), was not added.
 - **Size:** 469,988 bytes.
 - **sha256:** `a358c9061f04d7712580ebebef1403ba6595e3da592830d4fba4bc9a19598f28`
+
+## nchs/NCHSURCodes2013.xlsx
+
+- **Publisher:** CDC National Center for Health Statistics, 2013 NCHS Urban–Rural Classification Scheme for Counties.
+- **Dataset page:** https://www.cdc.gov/nchs/data-analysis-tools/urban-rural.html
+- **File:** https://www.cdc.gov/nchs/data/data_acces_files/NCHSURCodes2013.xlsx, downloaded unchanged on Oct 25, 2026.
+- **Columns:** `FIPS code` (integer, no leading zero), `State Abr.`, `County name`, `CBSA title`, `CBSA 2012 pop`, `County 2012 pop`, `2013 code`, `2006 code`, `1990-based code`.
+- **Codes:** 1 large central metro, 2 large fringe metro, 3 medium metro, 4 small metro, 5 micropolitan, 6 noncore.
+- **Coverage:** all US counties; 58 CA rows (8 / 8 / 13 / 8 / 8 / 13 counties in codes 1–6).
+- **Size:** 179,663 bytes.
+- **sha256:** `8713c90703a97a78b7857e04a7359574df4b0e028716ae4ab0f2c4d06ec36e26`

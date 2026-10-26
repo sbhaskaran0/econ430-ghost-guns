@@ -235,13 +235,35 @@ This picks the right column in all 39 files that have one. In the 12-01-20 file 
 - **Code:** one `match` statement.
 - **Collinearity:** `bruen` and `ab1621` are identical at the monthly level.
 
-## EDA: `notebooks/02_eda.ipynb` (in progress)
+## EDA: `notebooks/02_eda.ipynb` (done Oct 25, 2026)
 
-- **Done so far:**
-  - Section 1, univariate (in the lecture's style): summary with skew and kurtosis, histograms and KDE (raw and log1p), QQ plots (pooled and within-county demeaned), boxplots (overall and by year), and a 1.5×IQR outlier table.
-  - Section 2: pairplots, coloured by `ab1621`.
-- **ydata-profiling is skipped:** it requires Python <3.14 and pandas <3.
-- **Next steps:** Box-Cox, then imputation.
+**Sections** (code in the lecture notebooks' style):
+- **0. Data checks:** nulls, duplicates, completeness, logical consistency. All are asserted.
+- **1. Univariate:**
+  - summary with skew and kurtosis;
+  - histograms and KDE;
+  - QQ plots, pooled and within-county demeaned;
+  - boxplots and a 1.5×IQR outlier table;
+  - Jarque–Bera and Cullen–Frey;
+  - a variance-to-mean overdispersion preview;
+  - Box-Cox with LR tests on the LAUS variables.
+- **2. Pairplots,** coloured by `ab1621`.
+- **3. Stratified descriptives:** by NCHS 2013 urban–rural class (`data/raw/nchs/`), collapsed to large metro, medium/small metro and nonmetro.
+- **4. Functional form:** RESET, B-splines and lowess on a pooled OLS of the share.
+- **5. PPML identification checks:**
+  - 176 rows with S = 0 in 2021–24;
+  - 4 counties with G = 0 throughout (Alpine, Mariposa, Modoc, Sierra);
+  - the dose distribution (12 counties have dose 0);
+  - an offset check (Poisson slope on log S = 1.06);
+  - a raw high- vs low-dose share trend plot.
+- **6. Imputation:** a markdown note only, by decision. There is no suppression, and the `ghost_share` NaNs are undefined (S = 0), not missing.
+
+**Findings to carry into 03 and 04:**
+- **Functional form:** controls enter in logs (Box-Cox λ ≈ 0), and RESET rejects the linear form.
+- **Overdispersion:** strong. Los Angeles has a variance-to-mean ratio of 27.
+- **Trends:** pre-trends differ by dose in 2021, and nonmetro counties are still trending up.
+
+**ydata-profiling is skipped:** it requires Python <3.14 and pandas <3.
 
 ## Later notebooks (not part of this task)
 
