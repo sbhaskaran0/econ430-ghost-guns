@@ -53,6 +53,16 @@ Reuse them for the rubric's Monte Carlo section once they are calibrated to the 
 > - the coverage table and `describe()`.
 >
 > **About the ghost file.** It has `ghost` and `crime_guns_total` but no serialized/unserialized split, so `non_ghost` is **not** "serialized". Its "No County Data Available" rows are dropped.
+>
+> **Added Oct 26, 2026 (at the user's request):**
+> - **`population`:** annual, taken from the ghost file.
+> - **A fourth source: CA DOJ Crimes and Clearances, monthly by agency** (`data/raw/ca_doj_crimes/`).
+>   - Counts `homicide`, `violent` and `property`, summed to county-month with `sum(min_count=1)`.
+>   - Derived columns: `crime_total` and four rates per 100k per month (`homicide_rate`, `violent_rate`, `property_rate`, `crime_rate`).
+>   - The file is unsuppressed and complete. One agency-month is unreported: Tracy, Dec 2021.
+> - **Sources rejected:**
+>   - CDPH death records: they suppress county-month homicide counts of 1–10, about 43% of cells.
+>   - FBI CDE: it covers only 22–35% of CA's population in 2021.
 
 Build one tidy county-month table from three sources. Clean county names and dates so the sources join, aggregate each source to county-month, join everything onto a full spine, and validate.
 
@@ -257,6 +267,18 @@ This picks the right column in all 39 files that have one. In the 12-01-20 file 
   - an offset check (Poisson slope on log S = 1.06);
   - a raw high- vs low-dose share trend plot.
 - **6. Imputation:** a markdown note only, by decision. There is no suppression, and the `ghost_share` NaNs are undefined (S = 0), not missing.
+
+- **7. Crime outcomes** (added Oct 26, for a separate crime regression on the indicators and controls):
+  - summary, histograms, QQ plots, boxplots and outliers;
+  - dispersion of homicide vs total crime;
+  - Jarque–Bera, Cullen–Frey and Box-Cox;
+  - a pairplot, urban–rural rates, statewide trends, and high- vs low-dose trends.
+
+**Crime regression plan:**
+- **Main crime outcome:** `crime_total`, as a count with a log(`population`) offset.
+- **Homicide is secondary.** It is zero in 53% of county-months but close to Poisson (median within-county variance-to-mean ratio 1.1). Its problem is power, not dispersion.
+- **Total crime** is very overdispersed (median ratio 9.8). That doesn't bias PPML; NB2 is the robustness check.
+- **Crime is never a concurrent control** in the ghost-share model.
 
 **Findings to carry into 03 and 04:**
 - **Functional form:** controls enter in logs (Box-Cox λ ≈ 0), and RESET rejects the linear form.

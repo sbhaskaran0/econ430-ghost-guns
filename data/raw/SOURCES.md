@@ -50,3 +50,28 @@ Files in `data/raw/` are never edited. Retrieved Oct 23, 2026.
 - **Coverage:** all US counties; 58 CA rows (8 / 8 / 13 / 8 / 8 / 13 counties in codes 1–6).
 - **Size:** 179,663 bytes.
 - **sha256:** `8713c90703a97a78b7857e04a7359574df4b0e028716ae4ab0f2c4d06ec36e26`
+
+## ca_doj_crimes/crimes_and_clearances_with_arson_1985-2025_by_month.csv
+
+- **Publisher:** California DOJ, Criminal Justice Statistics Center (CJSC), OpenJustice "Crimes and Clearances (including Arson)", monthly file.
+- **Dataset page:** https://openjustice.doj.ca.gov/data (Crimes and Clearances → Monthly CSV).
+- **File:** https://data-openjustice.doj.ca.gov/sites/default/files/dataset/2026-07/Crimes_and_Clearances_with_Arson-1985-2025_by%20month.csv, downloaded unchanged on Oct 26, 2026. The original name, `Crimes_and_Clearances_with_Arson-1985-2025_by month.csv`, was renamed to remove the space; the bytes are unchanged.
+- **Contents:** one row per agency (`NCICCode`) × year × month, 1985–2025, all 58 counties. There are 71 count columns: offenses, clearances, arson and offense subtypes. Notebook 01 uses `Homicide_sum`, `Violent_sum` and `Property_sum`.
+- **Notes:**
+  - There is no suppression.
+  - Agency-month values can be negative (UCR adjustments), but every county-month sum is non-negative.
+  - 33 agency-months are blank (unreported); only one falls in 2010–2025: Tracy, Dec 2021.
+  - From 2021, CA DOJ combines summary (SRS) and incident-based (CIBRS) reports, converted to the summary format, so the series is complete through the FBI's NIBRS transition.
+  - FBI CDE data covers only 22–35% of CA's population in 2021, which is why it was not used.
+- **Size:** 66,093,514 bytes.
+- **sha256:** `ec1b521e69b522b289a4ced5ed265e6595b4f36294ce8b12ca25aa897500229c`
+
+## ca_doj_crimes/crimes_clearances_arson_context_06222026.pdf
+
+- **What:** the CJSC context and caveats document for the Crimes and Clearances data (revised June 2026). Original name `Crimes-Clear-Arson Context_06222026.pdf`, from https://data-openjustice.doj.ca.gov/sites/default/files/dataset/2026-07/Crimes-Clear-Arson%20Context_06222026.pdf.
+- **Key caveats:**
+  - homicide, rape and aggravated assault count victims; the other offenses count incidents;
+  - the hierarchy rule applies;
+  - the rape definition changed in 2014;
+  - SRS and IBR are combined from 2021.
+- **sha256:** `c08645288b92a24e5679d2cfe36fc79562e46385b7b253b63ee0e1dfb62e987d`
