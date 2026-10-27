@@ -287,6 +287,35 @@ This picks the right column in all 39 files that have one. In the 12-01-20 file 
 
 **ydata-profiling is skipped:** it requires Python <3.14 and pandas <3.
 
+## Model specification: `notebooks/03_models.ipynb` (first pass, Oct 27, 2026)
+
+**Setup:**
+- **Unit:** county-month, 2019–24.
+- **Weights:** the OLS models and the BIC/Cp search are weighted by **population share** (the user's choice; a quarterly version was tried first and dropped because 31% of cells were still zero). PPML is unweighted: the count model already weights by size.
+- **Policy flags** are tested but always kept. `bruen` (= `ab1621`) and `vanderstok` (all 0) are dropped.
+
+**Sections:**
+- **VIF.**
+- **Selection for each outcome (ghost share, violent rate):**
+  - Boruta (unweighted, since `BorutaPy` takes no weights);
+  - exhaustive BIC and Mallows' Cp over the controls, with the design variables forced in;
+  - an evidence table per outcome.
+- **Three models per outcome:** pooled WLS, county fixed-effects WLS and PPML, with:
+  - a joint test of `ab1621` + `atf_rule`;
+  - RESET (by hand, so weights and cluster SEs carry through; a squared-index Wald test for PPML);
+  - Breusch–Pagan, White and Goldfeld–Quandt;
+  - spread-level plots.
+
+**Findings:**
+- **2022 flags:** `ab1621` and `atf_rule` are nearly collinear (VIF 13 and 10); use the joint effect, or merge them.
+- **Ghost share:**
+  - RESET rejects every model, because the linear trend can't follow the 2019–21 surge. This points to the month fixed effects + dose design on 2021–24.
+  - `log_pop` is implausible inside the fixed-effects models; drop it there.
+- **Violent rate:** RESET passes, and the fixed effects matter a lot (adjusted R² 0.31 → 0.79).
+- **Weights:** population-share weights over-correct the heteroskedasticity (Goldfeld–Quandt: weighted variance is larger in large counties), so keep clustered SEs.
+
+**Final specification:** not yet chosen; the user decides after reviewing.
+
 ## Later notebooks (not part of this task)
 
 - `02_eda.ipynb`: rubric part 2. Stratified descriptives by urban–rural code, Jarque–Bera and kernel densities, RESET and splines, outliers, imputation of suppressed cells (MICE, PMM, hot deck within the 0–9 range).
