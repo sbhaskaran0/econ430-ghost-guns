@@ -287,34 +287,110 @@ This picks the right column in all 39 files that have one. In the 12-01-20 file 
 
 **ydata-profiling is skipped:** it requires Python <3.14 and pandas <3.
 
-## Model specification: `notebooks/03_models.ipynb` (first pass, Oct 27, 2026)
+## Model specification: `notebooks/03_models.ipynb` (second pass, Oct 28, 2026)
 
 **Setup:**
 - **Unit:** county-month, 2019–24.
-- **Weights:** the OLS models and the BIC/Cp search are weighted by **population share** (the user's choice; a quarterly version was tried first and dropped because 31% of cells were still zero). PPML is unweighted: the count model already weights by size.
-- **Policy flags** are tested but always kept. `bruen` (= `ab1621`) and `vanderstok` (all 0) are dropped.
+- **Weights:** the OLS models and the BIC/Cp searches are weighted by **population share** (the user's choice; a quarterly version was tried and dropped because 31% of cells were still zero). PPML is unweighted: the count model already weights by size.
 
-**Sections:**
-- **VIF.**
-- **Selection for each outcome (ghost share, violent rate):**
-  - Boruta (unweighted, since `BorutaPy` takes no weights);
-  - exhaustive BIC and Mallows' Cp over the controls, with the design variables forced in;
-  - an evidence table per outcome.
-- **Three models per outcome:** pooled WLS, county fixed-effects WLS and PPML, with:
-  - a joint test of `ab1621` + `atf_rule`;
-  - RESET (by hand, so weights and cluster SEs carry through; a squared-index Wald test for PPML);
-  - Breusch–Pagan, White and Goldfeld–Quandt;
-  - spread-level plots.
+**Decisions made with the user:**
+- **Policy flags are tested but always kept.**
+  - `ab1621` and `atf_rule` are merged into `reform_2022`, which equals `ab1621` and also covers `bruen`.
+  - `vanderstok` is dropped (all 0 in 2019–24).
+  - `dose_x_post` = dose × `reform_2022`.
+- **`lag12_log_violent` is removed.** It left the design coefficients unchanged with or without it, was insignificant once county effects were in, and becomes post-treatment after mid-2023.
+- **`log_pop` is a candidate only in the pooled model;** within a county it acts as a second trend.
+- **`share_purple` is always in the violent-crime models.**
+- **Selection runs separately for each model:**
+  - pooled: `mlxtend` EFS with BIC and Cp;
+  - fixed effects: a loop over subsets with county dummies forced in, BIC and Cp;
+  - PPML: BIC on the Poisson likelihood (only approximate with overdispersion).
+- **Each model is printed in its own cell** with `review()`, which shows coefficients, clustered SEs and a % effect (for `dose` and `dose_x_post`, per +10 percentage points of dose). This is for the user's economic-significance review.
 
 **Findings:**
-- **2022 flags:** `ab1621` and `atf_rule` are nearly collinear (VIF 13 and 10); use the joint effect, or merge them.
-- **Ghost share:**
-  - RESET rejects every model, because the linear trend can't follow the 2019–21 surge. This points to the month fixed effects + dose design on 2021–24.
-  - `log_pop` is implausible inside the fixed-effects models; drop it there.
-- **Violent rate:** RESET passes, and the fixed effects matter a lot (adjusted R² 0.31 → 0.79).
+- **Ghost share (fixed effects / PPML):**
+  - `reform_2022` −32% / −18%; `ab1089_sb2` −48% / −40%; `polymer80_offline` −25% / −21%.
+  - `dose_x_post` −35% / −38% per +10 points of dose.
+  - RESET still rejects every model: a linear trend of +3–4% a month extrapolates the 2019–21 surge. This points to the month fixed effects + dose design on 2021–24.
+- **Violent crime:**
+  - RESET passes in every model.
+  - Only `ab1089_sb2` and `polymer80_offline` matter (about −5% each).
+  - `dose_x_post` is not significant.
 - **Weights:** population-share weights over-correct the heteroskedasticity (Goldfeld–Quandt: weighted variance is larger in large counties), so keep clustered SEs.
 
-**Final specification:** not yet chosen; the user decides after reviewing.
+**Final specification:** not yet chosen; the user decides after reviewing the economic significance. Superseded for ghost share by the master notebook below.
+
+## Master notebook: `notebooks/master.ipynb` (Oct 30, 2026)
+
+**Purpose:** EDA and the ghost-share model progression in one notebook, step by step. Each stage fixes a problem found in the one before.
+
+**Contents:**
+- all of `02_eda` Sections 0–6 (data checks plus the full ghost-share EDA), with the code copied unchanged and the markdown shortened;
+- plus a Box–Tidwell check on the time trend, after Box-Cox (2.8). It uses log share on county effects + (trend+1)^λ, weighted, 2019–24. λ = −0.10 [−0.15, −0.05], and linear is rejected (LR χ² = 719). No power fits a path that rises to late 2021 and then falls, which motivates month FE. With the policy flags in (stage 2 spec), λ ≈ 0.45, RESET passes, and the statewide effects stay negative (−18% / −33% / −14%). But quadratic and spline trends fit far better by BIC and flip them positive;
+- plus a two-way ANOVA of the county bans (2.13; lecture 2 §1.2.3, which calls it "MANOVA"): `local_ordinance` × `sd_county_ordinance` on log share. Raw, both bans go with higher shares (big urban adopters). Within county + month FE + `dose_x_post`: −0.17 and −0.12, interaction p = 0.74, and combining into `any_ban` (−0.17) is not rejected (F = 0.08, p = 0.92; clustered Wald p = 0.67), but power is low. The models now use the combined flag, `county_level_ban`;
+- the crime-outcome EDA (02 Section 7) stays in 02;
+- then: analysis variables, control selection (VIF, Boruta, exhaustive BIC and Mallows' Cp for the pooled and FE WLS models), the three-model progression, checks on the final model, and a summary.
+
+**Style (user's request):**
+- readable code over efficient code;
+- each cell understandable on its own;
+- markdown narrates in plain prose (rewritten Oct 30 at the user's request): what we do and why (economic reasoning), what we found, and how it shapes the model. Regressions discuss each concern, possible fixes and the one chosen for the next stage. Undergraduate-level terms are fine (heteroskedasticity, sample selection bias, omitted variable bias, regression to the mean), with a short plain explanation alongside.
+
+**Ghost-gun data source:** The Trace, "California Ghost Guns, Stolen Guns and More", https://datahub.thetrace.org/dataset/california-ghost-guns-stolen-guns-and-more/ (the county file Bather et al. 2026 also use). **Authors:** Sid Bhaskaran, Agneya Poduval, Ketan Pandey. The user kept BIC as the control selector and the light standalone edits to the literature-review hypotheses (Oct 30).
+
+**Markdown source of truth (Oct 30, latest):** `final_layout.json` in the scratchpad holds every markdown cell and the cell order, adopted from a fresh-context review agent's prose rewrite (short paragraphs, few lists). `make_master_nb.py` builds the code cells as before, then assembles the notebook from the layout (it asserts the code-cell count matches). Edit text in the layout, not in `narrative.py`. The literature-review body (from "Where California offenders get guns" on) is the person-written text and must not be rewritten; only its opening paragraphs are the agent's. Additions: seasonality explanation (7.4), literature comparison (10.2), limitations list incl. measurement error and generalizability (10.4), extensions with DiD vs other states, IV note, data collection, future research (10.5). User rule: undergraduate-level methods only in the text; no more tests or analyses.
+
+**Theory simplified (user, Oct 30, later):** (1) bans/access rules → substitution away from ghost guns (share falls) and less crime (prohibited buyers lose access); (2) supply cuts (Polymer80 shutdown, 3D-print rules) → larger shift, not yet testable (scratch: dose × polymer80_shutdown +0.3%, dose × 2024 rules −7.6% n.s., dose × ATF rule +3% n.s.). The user wants to keep working on a test for (2). Crime prediction not tested in the master (scratch: violent dose_x_post −3% n.s., crime_total +8% n.s.). Logit/convergence derivation removed.
+
+**Before/after model (Section 8 end):** PPML, county FE + one post-Jun 2022 indicator. 2021–24: −15% (p = 0.014); Jul 2021 – Jun 2023: −10% (p = 0.06); 2019–24: +18% (surge in the pre-period). Descriptive.
+
+**Flag names in the master** (renamed in the setup cell and across all cells by `make_master_nb.py`): la_no_gun_enhancements, city_ghost_gun_bans, sd_county_ghost_gun_ban, carry_permit_ruling, ca_kit_sales_ban, federal_kit_serial_rule, ca_3d_print_and_possession_ban, polymer80_shutdown, kit_rule_upheld; derived kit_rules_2022 (was reform_2022) and local_ghost_gun_bans (was county_level_ban). The CSV keeps the legislative names.
+
+**Standalone submission (user, Oct 30):** no references to other notebooks, the lecture, internal labels (H1–H5) or planning work; anything claimed must be shown in the master.
+
+**Order:** 1 Background, 2 Literature review (group PDF, H-labels stripped), 3 Research question + theoretical framework (logit gun choice; reforms raise p_g; convergence model → Δlog s_c ≈ const + β d_c, β = −θ/d̄ < 0; full convergence ≈ −90% per +10 pts), 4 Data (source table; **ghost-gun data source citation still TO FILL IN by the group**) and checks, 5 EDA (5.1–5.14), 6 What the EDA means for the model, 7 Functional form (derivation of E[G|S,X] = S·exp(...), PPML moment conditions, why not log-OLS) and variable selection, 8 Regressions (stages 1–4; stage 3 has a curved-trend cell showing statewide flags flip; stage 4 has a 2021–24 re-estimate: −19%, clustered p = 0.081, score bootstrap p = 0.048), 9 Checks on stage 4 (9.6 influence: Cook's distance, 457 of 3,792 above 4/n, dropping them → −35%; leave-one-county-out −39% to −30%, max p 0.004), 10 Interpretation (stage 4 chosen; effect −19% to −33% per +10 pts; θ ≈ 9–17%; 3,900–7,900 fewer ghost guns Jun 2022 – Dec 2024 relative to the no-differential counterfactual), References (methods).
+
+**Generated by** the scratchpad script `make_master_nb.py`, with model sections in `master_model_cells.py`; all markdown is overridden by `narrative.py` (`apply_narrative`, matched by unique substrings of the old text). A fresh run takes about 1.5 minutes.
+
+**Scope decided with the user:**
+- ghost share only;
+- **all models use Jan 2019 – Dec 2024** (the user's choice, Oct 30), even though the dose window is inside the sample (decision 1's bias); the 2021–24 versions are in `03_models` §7;
+- the extra specifications (county FE PPML + trend with trend sensitivity, 2021–24 window, county trends, event study) live in `03_models` §7, not in the master;
+- no statewide interrupted time series (judged out of scope for the class, Oct 30); statewide effects are reported from stage 2 as descriptive before/after estimates;
+- the literature review is a markdown cell after the title. Its source was `Literature Review_ ECON 430A.pdf` (hypotheses H1–H5). On Oct 30 Ketan replaced it with `Literature Review ECON 430A.pdf`, which drops Bather et al. (2026), the per-capita gap and the violence hypothesis (now H1–H4, Polymer80 = H4). **The notebook's review cell and its Bather citations still follow the old PDF.** The notebook tests H1; the Polymer80 hypothesis (May 2023) is not testable in this design;
+- no permutation tests or power simulation for now.
+
+**The progression** (decided with the user Oct 30; SEs clustered by county throughout):
+
+| Stage | Model | Sample | `dose_x_post` (+10 points) | RESET p |
+|---|---|---|---|---|
+| 1 | pooled WLS of log(G/S), population-share weights | G > 0 | −38% | <0.001 |
+| 2 | + county FE (trend, q4 and statewide flags still in) | G > 0 | −36% | 0.019 |
+| 3 | PPML of G with offset log S, county FE (same controls as stage 2: trend, q4, statewide flags) | S > 0 | −37% | <0.001 |
+| 4 | PPML, county + month FE | S > 0 | −33% (bootstrap p = 0.002) | 0.062 |
+
+Stage 3 (added Oct 30 at the user's request) changes only the estimator, so stage 4 isolates the time controls. Stage 3 statewide flags: −19% (p = 0.07) / −40% / −21%; Pearson χ²/df 2.08 (1.69 in stage 4).
+
+County flags in every stage: `la_da_directive` and **`county_level_ban`** = `local_ordinance` OR `sd_county_ordinance` (combined Oct 30 at the user's request, after the 2.13 ANOVA). `03_models` still uses the separate flags. With the separate flags the stages gave −41% / −35% / −36%.
+
+**Control selection:**
+- BIC and Cp agree. Pooled: `log_unemp`, `log_pop`, `share_purple`, `trend`, `q4`, `medium_small_metro`. FE: `log_unemp`, `share_purple`, `trend`, `q4`. Stage 3 uses the FE set; stage 4 keeps `log_unemp` and `share_purple`.
+- Boruta rejects every policy variable; they are kept anyway, because they are the estimands.
+
+**Findings:**
+- `dose_x_post` is stable at −33% to −37% across stages 2–4 and WLS + month FE (the 2×2 in §9.5).
+- On 2021–24 (`03_models` §7): −21% (score bootstrap p = 0.015), and −14% with county trends.
+- **Statewide flags (stage 2):** −32% / −48% / −25%. They flip sign under curved trends in both the WLS and the PPML versions, so they are descriptive only.
+- **County policies:**
+  - `county_level_ban` is −7% in stages 2 and 4, −2% in stage 3 (stage 4 clustered p = 0.22, bootstrap p = 0.13; MDE −16%);
+  - `la_da_directive` is not significant (one county);
+  - before combining, `local_ordinance` was −12% in stage 3 (bootstrap p = 0.032) and `sd_county_ordinance` +2%.
+- **Event study** (`03_models` §7.4): no clear pre-trend; the effect builds to −20% to −30% by 2023–24.
+
+**Separate placebo-injection power simulation** (not in the notebook):
+- clustered SEs gave 19–27% false positives at a nominal 5%;
+- size-adjusted power for the dose: 14%, 32% and 60% against true effects of −10%, −20% and −30%;
+- `sd_county_ordinance` has essentially no power.
 
 ## Later notebooks (not part of this task)
 
